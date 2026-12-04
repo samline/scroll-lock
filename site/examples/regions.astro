@@ -199,5 +199,9 @@ const countries = [
       countries!.set(true)
     })
     return [...panels.map(panel => panel.destroy), state.destroy]
+  }, {
+    'Both panels': stage => {
+      for (const button of stage.querySelectorAll<HTMLButtonElement>('[aria-controls]')) button.click()
+    },
   })
 </script>

@@ -73,5 +73,10 @@ import './_shared.css'
       lock.destroy()
       state.destroy()
     }
+  }, {
+    'Closing menu': stage => {
+      stage.querySelector<HTMLButtonElement>('[data-open-animated]')!.click()
+      stage.querySelector<HTMLButtonElement>('dialog button')!.click()
+    },
   })
 </script>

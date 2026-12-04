@@ -91,5 +91,9 @@ const panels = [
       }
       state.destroy()
     }
+  }, {
+    'Both panels': stage => {
+      for (const button of stage.querySelectorAll<HTMLButtonElement>('[aria-controls]')) button.click()
+    },
   })
 </script>

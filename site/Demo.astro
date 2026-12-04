@@ -2,6 +2,8 @@
 // Home preview: a modal dialog that locks this page, with a second dialog
 // nested inside. A live readout shows what the lock changes (page state, locks
 // held, scroll position, scrollbar gap); the checkbox sets the next lock.
+import Button from '../shared/components/Button.astro'
+import TryBar from '../shared/components/TryBar.astro'
 const readout = [
   ['page', 'Page', 'Scrolls'],
   ['locks', 'Locks held', '0'],
@@ -30,8 +32,10 @@ const readout = [
   </div>
   <div class="actions">
     <button type="button" class="pill" data-open="first">Open a dialog</button>
-    <button type="button" class="pill" data-reset>Reset</button>
   </div>
+  <TryBar reset={{ 'data-reset': true }}>
+    <Button variant="secondary" data-open-both>Two locks</Button>
+  </TryBar>
 
   <dialog data-dialog="first" closedby="any" aria-labelledby="scroll-lock-demo-first">
     <p class="title" id="scroll-lock-demo-first">The page behind is locked</p>
@@ -136,23 +140,27 @@ const readout = [
       dialog.addEventListener('close', () => release(dialog))
     }
 
+    const openDialog = (name: string) => {
+      const dialog = root.querySelector<HTMLDialogElement>(`[data-dialog="${name}"]`)!
+      if (dialog.open) return
+      if (!getScrollLockState().locked) {
+        heldAt = Math.round(window.scrollY)
+        restoredTo = undefined
+        restored.textContent = ''
+      }
+      // Open first: a dialog that fails to open must not leave a lock behind.
+      dialog.showModal()
+      releases.set(dialog, lockScroll({ reserveGap: reserve.checked }))
+      render()
+    }
+
     root.addEventListener('click', event => {
       const target = event.target as Element
       const open = target.closest<HTMLElement>('[data-open]')
-      if (open) {
-        const dialog = root.querySelector<HTMLDialogElement>(
-          `[data-dialog="${open.dataset.open}"]`
-        )!
-        if (dialog.open) return
-        if (!getScrollLockState().locked) {
-          heldAt = Math.round(window.scrollY)
-          restoredTo = undefined
-          restored.textContent = ''
-        }
-        // Open first: a dialog that fails to open must not leave a lock behind.
-        dialog.showModal()
-        releases.set(dialog, lockScroll({ reserveGap: reserve.checked }))
-        render()
+      if (open) openDialog(open.dataset.open!)
+      if (target.closest('[data-open-both]')) {
+        openDialog('first')
+        openDialog('second')
       }
       if (target.closest('[data-reset]')) {
         for (const dialog of releases.keys()) {
@@ -238,14 +246,16 @@ const readout = [
     accent-color: var(--color-accent);
   }
   .pill {
-    padding: 0.375rem 0.875rem;
-    border: 0.0625rem solid var(--color-border);
-    border-radius: 999rem;
-    background: transparent;
+    padding: 0.5rem 1.4rem;
+    border: 0.0625rem solid var(--palette-button-border);
+    border-radius: 0.875rem;
+    background: var(--palette-button-surface);
     color: var(--color-text);
     font: inherit;
-    font-size: 0.875rem;
     cursor: pointer;
+    font-size: 0.875rem;
+    min-height: 3.125rem;
+    font-weight: 500;
   }
   dialog {
     max-width: min(26rem, calc(100vw - 2rem));
