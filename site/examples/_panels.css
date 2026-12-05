@@ -24,3 +24,39 @@
 .scroll-lock-example details > .hint {
   margin-block-start: 0.5rem;
 }
+
+.scroll-lock-example summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 0.0625rem solid var(--palette-button-border);
+  border-radius: 0.875rem;
+  background: var(--palette-button-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.scroll-lock-example summary::-webkit-details-marker {
+  display: none;
+}
+.scroll-lock-example summary::after {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid currentColor;
+  border-width: 0 0.125rem 0.125rem 0;
+  rotate: 45deg;
+  translate: 0 -0.1rem;
+}
+.scroll-lock-example details[open] > summary::after {
+  rotate: 225deg;
+  translate: 0 0.1rem;
+}
+.scroll-lock-example summary:focus-visible {
+  outline: 0.125rem solid var(--color-accent);
+  outline-offset: 0.125rem;
+}

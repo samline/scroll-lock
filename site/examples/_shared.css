@@ -26,6 +26,11 @@
   min-height: 3.125rem;
   font-weight: 500;
 }
+.scroll-lock-example .pill.primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--palette-on-accent);
+}
 .scroll-lock-example .pill[hidden] {
   display: none;
 }
@@ -123,8 +128,8 @@
 .scroll-lock-example .close {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: 0.0625rem solid var(--color-border);
   border-radius: 999rem;

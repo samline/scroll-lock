@@ -4,15 +4,11 @@ import './_shared.css'
 
 <div class="scroll-lock-example">
   <div class="controls">
-    <button type="button" class="pill" data-open-animated aria-haspopup="dialog">
+    <button type="button" class="pill primary" data-open-animated aria-haspopup="dialog">
       Open account menu
     </button>
     <output aria-live="polite">Page scrolls</output>
   </div>
-  <p class="hint">
-    Close the menu and watch the status read "Locked while closing…" before the page scrolls
-    again.
-  </p>
   <dialog class="sheet" aria-labelledby="scroll-lock-account-title">
     <h3 class="part-title" id="scroll-lock-account-title">
       Account menu

@@ -42,9 +42,12 @@ const report = () => {
     : 'Page scrolls'
 }
 
-for (const button of document.querySelectorAll('[aria-controls]')) {
+const locks = new Map()
+
+for (const button of document.querySelectorAll('.toolbar [aria-controls]')) {
   const panel = document.getElementById(button.getAttribute('aria-controls'))
   const lock = ${api}createScrollLock()
+  locks.set(panel.id, { lock, set: wanted => set(wanted) })
   const set = wanted => {
     lock.toggle(wanted)
     panel.togglePopover(wanted)
@@ -56,6 +59,14 @@ for (const button of document.querySelectorAll('[aria-controls]')) {
   const close = () => set(false)
   button.addEventListener('click', () => set(!lock.isLocked()))
   panel.querySelector('.close').addEventListener('click', close)
+}
+
+// A panel can cover the toolbar on a phone, so each one opens the other.
+for (const opener of document.querySelectorAll('[data-open-other]')) {
+  opener.addEventListener('click', () => {
+    const other = locks.get(opener.dataset.openOther)
+    if (!other.lock.isLocked()) other.set(true)
+  })
 }
 
 document.addEventListener('keydown', event => {
@@ -184,7 +195,7 @@ export default [
     tab: 'Modal dialog',
     title: 'Lock the page behind a modal dialog',
     description:
-      'data-scroll-lock on a dialog locks the page while it is open and releases it however it closes: close button, form, Escape or a click outside.',
+      'Press Read the terms and try to scroll this page: it stays still while the list inside scrolls. data-scroll-lock on a dialog locks the page while it is open and releases it however it closes: close button, form, Escape or a click outside.',
     files: {
       html: `<button type="button" id="open" aria-haspopup="dialog">Read the terms</button>
 <dialog id="terms" data-scroll-lock closedby="any" aria-labelledby="terms-title">
@@ -219,7 +230,7 @@ ${lightDismiss}`,
     tab: 'Nested locks',
     title: 'Open several panels, unlock in any order',
     description:
-      'One createScrollLock per panel, so locks stack: the page unlocks only after the last release, in any order, and returns to the same scroll position.',
+      'Press Cart, then press Open filters inside it (the count goes to 2), then close one panel: the page stays locked, and Escape closes the newest. One createScrollLock per panel, so locks stack: the page unlocks only after the last release, in any order, and returns to the same scroll position.',
     files: {
       html: `<div class="toolbar">
   <button type="button" aria-expanded="false" aria-controls="cart">Cart</button>
@@ -231,12 +242,14 @@ ${lightDismiss}`,
     <h2 id="cart-title">Cart</h2>
     <button type="button" class="close" aria-label="Close cart">${closeIcon}</button>
   </div>
+  <button type="button" data-open-other="filters">Open filters</button>
 </aside>
 <aside class="panel" id="filters" popover="manual" aria-labelledby="filters-title">
   <div class="header">
     <h2 id="filters-title">Filters</h2>
     <button type="button" class="close" aria-label="Close filters">${closeIcon}</button>
   </div>
+  <button type="button" data-open-other="cart">Open cart</button>
 </aside>
 ${page}`,
       css: `${pageCss}
@@ -259,7 +272,7 @@ ${nestedScript('')}`,
     tab: 'Popover menu',
     title: 'Lock while a popover menu is open',
     description:
-      'A popover with data-scroll-lock needs no script for the lock: the watcher follows its open state, however it closes.',
+      'Press Menu and try to scroll this page, then choose a link and watch the status. A popover with data-scroll-lock needs no script for the lock: the watcher follows its open state, however it closes.',
     files: {
       html: `<button type="button" popovertarget="menu">Menu</button>
 <nav id="menu" popover data-scroll-lock aria-labelledby="menu-title">
@@ -290,7 +303,7 @@ ${menuScript}`,
     tab: 'Navigation cleanup',
     title: 'Release a lock when leaving a view',
     description:
-      'lockScroll({ signal }) ties a lock to a view: aborting the signal when the view changes releases only that lock.',
+      'Press Open project tools, then press Overview or Projects and watch the lock count drop. lockScroll({ signal }) ties a lock to a view: aborting the signal when the view changes releases only that lock.',
     files: {
       html: `<nav class="view-controls" aria-label="Workspace views">
   <button type="button" data-view="Overview">Overview</button>
@@ -317,7 +330,7 @@ ${navigationScript('')}`,
     tab: 'Animated close',
     title: 'Keep the page locked during an exit animation',
     description:
-      'createScrollLock lets the lock outlive the close request: it is released only after the exit animation settles, and at once with reduced motion.',
+      'Press Open account menu, then Close account menu: the status reads "Locked while closing…" before the page scrolls again. createScrollLock lets the lock outlive the close request: it is released only after the exit animation settles, and at once with reduced motion.',
     files: {
       html: `<button type="button" id="open-animated" aria-haspopup="dialog">Open account menu</button>
 <output id="animated-status" aria-live="polite">Page scrolls</output>
@@ -342,7 +355,7 @@ ${animatedScript('')}`,
     tab: 'Allowed regions',
     title: 'Keep checkout lists scrollable while the page is locked',
     description:
-      'data-scroll-lock-allow lists the regions that keep scrolling in a locked page. The topmost panel\'s regions win, and closing it restores the previous ones.',
+      'Press Checkout and scroll the dashed lists, then press Open country picker and compare. data-scroll-lock-allow lists the regions that keep scrolling in a locked page. The topmost panel\'s regions win, and closing it restores the previous ones.',
     files: {
       html: `<div class="checkout-controls" role="group" aria-label="Checkout panels">
   <button type="button" data-checkout-panel="checkout" aria-controls="checkout" aria-expanded="false">Checkout</button>
@@ -395,7 +408,7 @@ ${checkoutScript}`,
     tab: 'Inbox panel',
     title: 'Freeze the inbox while you read a message',
     description:
-      'data-scroll-lock-target locks one element instead of the page, so a list can be frozen while everything else keeps scrolling.',
+      'Scroll the Inbox, press Freeze inbox list, then try again: only the inbox stays put. data-scroll-lock-target locks one element instead of the page, so a list can be frozen while everything else keeps scrolling.',
     files: {
       html: `<div class="page">
   <details data-scroll-lock data-scroll-lock-target="#inbox-list">
@@ -429,7 +442,7 @@ ${page}`,
     tab: 'Independent panels',
     title: 'Lock either editor panel or the whole page',
     description:
-      'createScrollLock({ target }) gives each panel and the page its own lock, released in any order; each panel returns to its own scroll position.',
+      'Press Lock source, then scroll Preview and the page: only Source stays put (a filled button marks a held lock). createScrollLock({ target }) gives each panel and the page its own lock, released in any order; each panel returns to its own scroll position.',
     files: {
       html: `<div class="page">
   <div class="editor-controls" role="group" aria-label="Editor locks">

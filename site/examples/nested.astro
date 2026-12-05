@@ -2,8 +2,8 @@
 import './_shared.css'
 
 const panels = [
-  { id: 'cart', name: 'Cart', side: 'end', text: 'Slides in from the right and holds its own lock.' },
-  { id: 'filters', name: 'Filters', side: 'start', text: 'Slides in from the left and holds a second lock.' },
+  { id: 'cart', name: 'Cart', side: 'end', other: 'filters', text: 'Slides in from the right and holds its own lock.' },
+  { id: 'filters', name: 'Filters', side: 'start', other: 'cart', text: 'Slides in from the left and holds a second lock.' },
 ]
 ---
 
@@ -21,10 +21,6 @@ const panels = [
     ))}
     <output aria-live="polite">Page scrolls</output>
   </div>
-  <p class="hint">
-    Open both panels (the count goes to 2), then close one: the page stays locked. Escape closes
-    the newest.
-  </p>
   {panels.map(panel => (
     <aside
       class="side-panel"
@@ -44,6 +40,9 @@ const panels = [
         </button>
       </div>
       <p class="hint">{panel.text}</p>
+      <button type="button" class="pill" data-open-other={panel.other}>
+        Open {panel.other}
+      </button>
     </aside>
   ))}
 </div>
@@ -57,7 +56,7 @@ const panels = [
     // Most recently opened last, so Escape closes the top one first.
     const open: Array<() => void> = []
     const panels = Array.from(
-      stage.querySelectorAll<HTMLButtonElement>('[aria-controls]'),
+      stage.querySelectorAll<HTMLButtonElement>('.controls [aria-controls]'),
       button => {
         const panel = stage.querySelector<HTMLElement>(`#${button.getAttribute('aria-controls')}`)!
         const lock = createScrollLock()
@@ -73,9 +72,16 @@ const panels = [
         const close = () => set(false)
         button.addEventListener('click', () => set(!lock.isLocked()))
         panel.querySelector('[data-close]')!.addEventListener('click', close)
-        return { lock, close }
+        return { id: panel.id, lock, close, set }
       }
     )
+    // A panel covers the buttons on a phone, so each one can open the other.
+    for (const opener of stage.querySelectorAll<HTMLButtonElement>('[data-open-other]')) {
+      opener.addEventListener('click', () => {
+        const other = panels.find(item => item.id === `scroll-lock-${opener.dataset.openOther}`)
+        if (other && !other.lock.isLocked()) other.set(true)
+      })
+    }
     const state = showPageState(stage.querySelector('output')!, {
       detail: () => `${open.length} ${open.length === 1 ? 'panel' : 'panels'} open`,
     })
@@ -93,7 +99,7 @@ const panels = [
     }
   }, {
     'Both panels': stage => {
-      for (const button of stage.querySelectorAll<HTMLButtonElement>('[aria-controls]')) button.click()
+      for (const button of stage.querySelectorAll<HTMLButtonElement>('.controls [aria-controls]')) button.click()
     },
   })
 </script>
