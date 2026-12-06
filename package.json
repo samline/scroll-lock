@@ -79,7 +79,7 @@
     "site:format:check": "prettier --plugin prettier-plugin-astro --check landing docs/src docs/scripts shared site-tools site-tests site-e2e skills playwright.site.config.ts project.config.json content-audit.json design-reference.json SITE.md --ignore-path .site-prettierignore",
     "site:test": "node --test site-tests/*.test.mjs",
     "site:test:browser": "playwright test --config playwright.site.config.ts",
-    "site:verify": "bun run site:check && bun run site:format:check && bun run site:test && bun run site:test:adaptation && bun run site:build && bun run site:check:identity && bun run site:check:content && bun run site:test:browser",
+    "site:verify": "bun run site:check && bun run site:format:check && bun run site:test && bun run site:test:adaptation && bun run site:build && bun run site:check:identity && bun run site:check:content && bun run site:test:browser && bun run site:check:release",
     "site:configure": "node site-tools/configure.mjs",
     "site:check:release": "bun run site:check:identity && node site-tools/check-release.mjs",
     "site:check:content": "node site-tools/check-content.mjs",
