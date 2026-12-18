@@ -99,7 +99,7 @@
     "jsdom": "^26.1.0",
     "prettier": "^3.9.0",
     "prettier-plugin-astro": "^1.1.1",
-    "tsup": "^8.5.0",
+    "tsup": "^9.0.0",
     "typescript": "^5.9.3",
     "vitest": "^5.0.1"
   },
