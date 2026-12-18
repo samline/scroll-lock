@@ -14,3 +14,7 @@ minimumReleaseAgeExclude:
 # Dependencies allowed to run install scripts. Everything else is blocked.
 allowBuilds:
   esbuild: true
+
+overrides:
+  css-what: 8.1.0
+  esbuild: ^0.28.2
