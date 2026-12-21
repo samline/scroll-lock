@@ -1,6 +1,6 @@
 {
   "name": "@samline/scroll-lock",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Page and panel scroll locking with nested locks, scrollbar gap compensation, scroll position restoration and the iOS Safari workaround, for vanilla JavaScript and plain HTML.",
   "keywords": [
     "scroll-lock",
@@ -101,7 +101,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
-    "@samline/internal": "^1.1.0",
+    "@samline/internal": "^1.1.1",
     "@types/node": "^24.13.5",
     "@vitest/coverage-v8": "^5.0.1",
     "axe-core": "^4.14.0",

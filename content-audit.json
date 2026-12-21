@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "packageVersion": "1.3.0",
+  "packageVersion": "1.3.1",
   "capabilityReview": {
     "status": "verified",
     "integrations": [
@@ -175,5 +175,5 @@
       "sha256": "a84c1ae1c892e29836861cbe777c7eebf988f1ae7dbd0f59273dcf24438e9bf6"
     }
   ],
-  "notes": "Reviewed against the package sources for 1.3.0, including independent panel locks and scoped reset."
+  "notes": "Reviewed against the package sources for 1.3.1, including independent panel locks and scoped reset."
 }

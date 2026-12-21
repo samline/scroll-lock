@@ -86,7 +86,7 @@ For Shopify, WordPress or plain HTML pages without a build step, load the browse
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@samline/scroll-lock@1.3.0/dist/browser/scroll-lock.global.js"
+  src="https://cdn.jsdelivr.net/npm/@samline/scroll-lock@1.3.1/dist/browser/scroll-lock.global.js"
   defer
 ></script>
 ```
