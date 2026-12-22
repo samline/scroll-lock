@@ -121,9 +121,5 @@
     "landing",
     "docs",
     "shared"
-  ],
-  "overrides": {
-    "parse5": "^8.1.0",
-    "@emnapi/runtime": "1.11.3"
-  }
+  ]
 }
