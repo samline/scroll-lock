@@ -22,7 +22,8 @@ export const GAP_PROPERTY = '--scroll-lock-gap'
 /**
  * - `auto`: `ios` on iPhone and iPad (Safari and every other iOS browser,
  *   which all run WebKit), `overflow` everywhere else.
- * - `overflow`: `overflow: hidden` on `<html>`.
+ * - `overflow`: `overflow: hidden` on `<html>`, or on `<body>` when the page
+ *   scrolls through it (`overflow-x: hidden` on `<body>` alone).
  * - `ios`: the Mobile Safari workaround (touch and focus handling) that keeps
  *   the page still where `overflow: hidden` does not.
  */
@@ -44,8 +45,8 @@ export interface ScrollLockOptions {
   mode?: ScrollLockMode
   /**
    * Add the removed scrollbar's width to `<body>`'s right padding so the page
-   * does not shift. Skipped when `<html>` already reserves the gutter with
-   * `scrollbar-gutter: stable`. Defaults to `true`.
+   * does not shift. Nothing is added when the page keeps its width, for example
+   * with a gutter reserved by `scrollbar-gutter: stable`. Defaults to `true`.
    */
   reserveGap?: boolean
   /** Pin `<body>` with `position: fixed`. Defaults to `'never'`. */

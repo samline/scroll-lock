@@ -31,6 +31,22 @@ Locks nest: the page unlocks after the last release, in any order. Calling a rel
 
 Pass `signal` to release this lock on abort. An already-aborted signal returns a no-op release. You can still release manually before the signal aborts.
 
+## lockPage(options?)
+
+```ts
+lockPage(options?: ScrollLockOptions): () => void
+```
+
+The page lock alone, exported by `@samline/scroll-lock/page` for libraries that bundle it. It takes `mode`, `reserveGap` and `positionFixed`, and returns a release that is safe to call twice. Use `lockScroll()` for panels, allowed regions or `signal`.
+
+```js
+import { lockPage } from '@samline/scroll-lock/page'
+
+const unlock = lockPage({ positionFixed: 'safari' })
+```
+
+It shares its count with `lockScroll()`, so `isScrollLocked()` includes it. `resetScrollLock()` does not release it.
+
 ## createScrollLock(options?)
 
 ```ts
@@ -114,7 +130,7 @@ Returns a fresh snapshot for the page or the specified panel, including declarat
 resetScrollLock(target?: ScrollLockTarget): void
 ```
 
-With a panel element or selector, releases locks for that panel. With the argument omitted, releases all page and panel locks. Controllers whose locks were released can lock again. Watched elements reflect the release and can reacquire on their next change.
+With a panel element or selector, releases locks for that panel. With the argument omitted, releases all page and panel locks taken through this copy of the package. Locks held by another bundled copy, or by `lockPage()`, stay. Controllers whose locks were released can lock again. Watched elements reflect the release and can reacquire on their next change.
 
 ## isOpenElement(element)
 

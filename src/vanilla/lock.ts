@@ -1,18 +1,12 @@
 import { isBrowser, noop } from '@samline/internal'
 
-import {
-  GAP_PROPERTY,
-  resolveMode,
-  resolveOptions,
-  usesPositionFixed,
-} from '../core/scroll-lock.js'
-import type { PlatformInfo } from '../core/scroll-lock.js'
-import { chain, pinBody, preventScrollMobileSafari, setStyle } from './ios.js'
+import { chain } from './ios.js'
+import { acquire, lockPage, pageEffects, shared } from './page.js'
+import type { Shared } from './page.js'
 import { lockPanel, resolveLockTarget } from './panel.js'
 import type { ScrollLockTarget } from './panel.js'
 import { registerScrollRegions } from './regions.js'
 import type { ScrollLockRegionOptions } from './regions.js'
-import { markLocked } from './state.js'
 
 type Cleanup = () => void
 
@@ -26,88 +20,14 @@ export interface ScrollLockLifecycleOptions extends ScrollLockScopeOptions {
   signal?: AbortSignal
 }
 
-/**
- * One page-level effect shared by every lock that needs it: applied by the
- * first, undone by the last.
- */
-interface Shared {
-  count: number
-  undo: Cleanup | null
-}
-
-const shared = (): Shared => ({ count: 0, undo: null })
-
-const state = shared()
-const overflow = shared()
-const ios = shared()
-const fixed = shared()
-
-const acquire = (effect: Shared, apply: () => Cleanup): Cleanup => {
-  if (effect.count++ === 0) effect.undo = apply()
-  return () => {
-    if (--effect.count > 0) return
-    const undo = effect.undo
-    effect.undo = null
-    undo?.()
-  }
-}
-
 const panels = new WeakMap<HTMLElement, Shared>()
 /** Every held lock and its scope, in acquisition order. */
 const holders = new Map<Cleanup, HTMLElement | undefined>()
 
-const platform = (): PlatformInfo => ({
-  userAgent: navigator.userAgent,
-  platform: navigator.platform,
-  maxTouchPoints: navigator.maxTouchPoints,
-  standalone: typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches,
-})
-
-// Width of the vertical scrollbar the lock is about to remove. Zero when there
-// is none, or when `scrollbar-gutter: stable` keeps its space anyway.
-const scrollbarGap = (): number => {
-  const html = document.documentElement
-  if (/stable/.test(getComputedStyle(html).getPropertyValue('scrollbar-gutter'))) return 0
-  return Math.max(0, window.innerWidth - html.clientWidth)
-}
-
-const lockOverflow = (reserveGap: boolean): Cleanup => {
-  const html = document.documentElement
-  const body = document.body
-  const gap = reserveGap ? scrollbarGap() : 0
-  const padding = parseFloat(getComputedStyle(body).paddingRight) || 0
-  return chain(
-    setStyle(html, GAP_PROPERTY, `${gap}px`),
-    gap > 0 ? setStyle(body, 'padding-right', `${padding + gap}px`) : null,
-    setStyle(html, 'overflow', 'hidden')
-  )
-}
-
-const lockIOS = (reserveGap: boolean): Cleanup => {
-  const gap = reserveGap ? scrollbarGap() : 0
-  return chain(
-    setStyle(document.documentElement, GAP_PROPERTY, `${gap}px`),
-    preventScrollMobileSafari(gap)
-  )
-}
-
 const acquirePage = (options: ScrollLockRegionOptions): Cleanup => {
-  const { mode, reserveGap, positionFixed } = resolveOptions(options)
-  const info = platform()
-
-  // Pin first: the iOS workaround scrolls to the top, and the pin has to
-  // capture the real position before that.
-  const marked = acquire(state, () => markLocked(document.documentElement))
-  const pinned = usesPositionFixed(positionFixed, info) ? acquire(fixed, pinBody) : null
-  const locked =
-    resolveMode(mode, info) === 'ios'
-      ? acquire(ios, () => lockIOS(reserveGap))
-      : acquire(overflow, () => lockOverflow(reserveGap))
+  const locked = lockPage(options)
   const regions = options.allowScroll
-  const forgetRegions = regions === undefined ? null : registerScrollRegions(() => regions)
-
-  // Release in reverse: the iOS workaround scrolls back before the unpin.
-  return chain(forgetRegions, locked, pinned, marked)
+  return chain(regions === undefined ? null : registerScrollRegions(() => regions), locked)
 }
 
 const acquirePanel = (target: HTMLElement, options: ScrollLockScopeOptions): Cleanup => {
@@ -147,8 +67,8 @@ export const lockScroll = (options: ScrollLockLifecycleOptions = {}): Cleanup =>
 }
 
 const lockCount = (target?: ScrollLockTarget): number => {
-  if (target === undefined) return state.count
   if (!isBrowser()) return 0
+  if (target === undefined) return pageEffects().state.count
   const element = resolveLockTarget(target)
   return element ? (panels.get(element)?.count ?? 0) : 0
 }
@@ -168,8 +88,9 @@ export const getScrollLockState = (target?: ScrollLockTarget): ScrollLockState =
 }
 
 /**
- * Release every lock at once, for example after a client-side navigation left
- * one behind. Controllers that held one report themselves unlocked.
+ * Release every lock taken through this copy of the package at once, for
+ * example after a client-side navigation left one behind. Locks from
+ * `lockPage()` or another bundled copy stay. Controllers that held one report themselves unlocked.
  */
 export const resetScrollLock = (target?: ScrollLockTarget): void => {
   if (target !== undefined && !isBrowser()) return

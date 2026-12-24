@@ -20,8 +20,8 @@ import { href } from '../../lib/routes'
 
 ## How a lock works
 
-1. The first lock marks `<html>` with `data-scroll-lock-state="locked"` and measures the scrollbar.
-2. On desktop and Android it sets `overflow: hidden` on `<html>` and adds the scrollbar width to `<body>`'s right padding, so nothing shifts. The width is also published as `--scroll-lock-gap`.
+1. The first lock marks `<html>` with `data-scroll-lock-state="locked"` and measures the width of the page.
+2. On desktop and Android it sets `overflow: hidden` on `<html>` (or on the `<body>` that scrolls the page) and adds the width the page gains to `<body>`'s right padding, so nothing shifts. The width is also published as `--scroll-lock-gap`.
 3. On iPhone and iPad, where `overflow: hidden` does not stop the page, it blocks page touches instead, offsets the body by the scroll position and keeps focused inputs above the keyboard.
 4. Every further lock only counts. The page unlocks after the last release, in any order, and the scroll position is where it was.
 

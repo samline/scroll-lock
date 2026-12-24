@@ -26,9 +26,15 @@ Each page-level effect is shared by the locks that asked for it: the first lock 
 
 `createScrollLock()` wraps one lock for a component that opens and closes many times: `lock()` twice still holds one lock, and `unlock()` never releases somebody else's.
 
+Libraries can bundle their own copy of this package. From version 1.4.0, every copy on the page shares the same count, so they also release in any order. An older copy keeps its own count. `resetScrollLock()` only releases the locks taken through its own copy.
+
+## Which element is locked
+
+The overflow lock hides the overflow of `<html>`. When `<html>` leaves its overflow `visible` and `<body>` sets one that scrolls, as `body { overflow-x: hidden }` does, the browser scrolls the page with the value of `<body>`, so the lock hides it there. Sticky elements keep working in both cases.
+
 ## The scrollbar gap
 
-On systems with classic scrollbars, hiding the overflow removes the scrollbar and the page gets wider. The lock measures the scrollbar first (`innerWidth - clientWidth` of `<html>`), then adds it to `<body>`'s right padding, on top of the padding the page already has.
+On systems with classic scrollbars, hiding the overflow removes the scrollbar and the page gets wider. The lock measures how much wider `<html>` becomes, then adds that width to `<body>`'s right padding, on top of the padding the page already has.
 
 Fixed and sticky elements sit outside that padding. Use the custom property the lock sets on `<html>`:
 
@@ -38,7 +44,7 @@ Fixed and sticky elements sit outside that padding. Use the custom property the 
 }
 ```
 
-When `<html>` has `scrollbar-gutter: stable`, the gutter keeps its space anyway, so nothing is added and `--scroll-lock-gap` is `0px`. Turn the compensation off with `reserveGap: false` (or `data-scroll-lock-gap="false"`) when your layout handles it.
+When `scrollbar-gutter: stable` on `<html>` keeps the gutter, the page does not get wider, so nothing is added and `--scroll-lock-gap` is `0px`. Some browsers ignore that property with overlay scrollbars; the lock compensates there. The iOS workaround keeps the scrollbar, so it adds nothing either. Turn the compensation off with `reserveGap: false` (or `data-scroll-lock-gap="false"`) when your layout handles it.
 
 ## iOS Safari
 

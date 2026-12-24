@@ -243,7 +243,7 @@ const sections = {
       smooth: {
         question: text('Will my page jump when the scrollbar disappears?'),
         answer: text(
-          'No. Its width is added to the body padding, and to --scroll-lock-gap for fixed elements. With scrollbar-gutter: stable nothing needs to move.'
+          'No. Its width is added to the body padding, and to --scroll-lock-gap for fixed elements. When the page keeps the scrollbar gutter, nothing needs to move.'
         ),
       },
       nojs: {

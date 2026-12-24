@@ -1,4 +1,5 @@
 import type { ScrollLockOptions } from '../core/scroll-lock.js'
+import { policy } from './region-policy.js'
 
 export type ScrollLockRegions = string | Element | readonly (string | Element)[]
 
@@ -153,6 +154,7 @@ export const refreshScrollRegions = (): void => {
   let regions: ScrollLockRegions | undefined
   for (const read of policies) regions = read() ?? regions
   active = typeof regions === 'string' || regions instanceof Element ? [regions] : regions
+  policy.allows = active === undefined ? undefined : isAllowedScrollContainer
   if (hasScrollRegions()) {
     stop ??= listen()
   } else {

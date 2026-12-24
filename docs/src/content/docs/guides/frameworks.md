@@ -123,7 +123,7 @@ Enqueue the pinned classic script from your theme or plugin, deferred, on the fr
 add_action('wp_enqueue_scripts', function () {
   wp_enqueue_script(
     'scroll-lock',
-    'https://cdn.jsdelivr.net/npm/@samline/scroll-lock@1.3.1/dist/browser/scroll-lock.global.js',
+    'https://cdn.jsdelivr.net/npm/@samline/scroll-lock@1.4.0/dist/browser/scroll-lock.global.js',
     [],
     null,
     ['strategy' => 'defer', 'in_footer' => true]
@@ -167,4 +167,4 @@ The [working examples](../examples/) include the full HTML, CSS and JavaScript f
 
 ## Recover after interrupted navigation
 
-`resetScrollLock()` releases every lock. Use it when you own the entire page and need to recover from missing cleanup. A controller can take a new lock after a reset unless it has been destroyed.
+`resetScrollLock()` releases every lock taken through this copy of the package. Use it when you own the entire page and need to recover from missing cleanup. A controller can take a new lock after a reset unless it has been destroyed.

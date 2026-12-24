@@ -59,7 +59,7 @@ describe('lockScroll (overflow)', () => {
     expect(html.getAttribute('data-scroll-lock-state')).toBe('custom')
   })
 
-  it('skips the compensation without a scrollbar, with reserveGap: false or a stable gutter', () => {
+  it('skips the compensation without a scrollbar, with reserveGap: false or a kept gutter', () => {
     page({ gap: 0 })
     let release = lockScroll()
     expect(body.style.paddingRight).toBe('')
@@ -71,11 +71,33 @@ describe('lockScroll (overflow)', () => {
     expect(body.style.paddingRight).toBe('')
     release()
 
-    html.style.setProperty('scrollbar-gutter', 'stable')
+    page({ gap: 15, gutter: true })
     release = lockScroll()
     expect(body.style.paddingRight).toBe('')
     expect(html.style.getPropertyValue(GAP_PROPERTY)).toBe('0px')
     release()
+  })
+
+  it('compensates when the browser ignores scrollbar-gutter: stable', () => {
+    page({ gap: 15 })
+    html.style.setProperty('scrollbar-gutter', 'stable')
+    const release = lockScroll()
+    expect(body.style.paddingRight).toBe('15px')
+    expect(html.style.getPropertyValue(GAP_PROPERTY)).toBe('15px')
+    release()
+    expect(body.style.paddingRight).toBe('')
+  })
+
+  it('keeps the gap while locks with different modes overlap, in any order', () => {
+    page({ gap: 15 })
+    const gap = () => html.style.getPropertyValue(GAP_PROPERTY)
+    const overflow = lockScroll({ mode: 'overflow' })
+    const ios = lockScroll({ mode: 'ios' })
+    expect(gap()).toBe('15px')
+    overflow()
+    expect(gap()).toBe('0px')
+    ios()
+    expect(gap()).toBe('')
   })
 
   it('nests: the page unlocks after the last release, in any order', () => {

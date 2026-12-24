@@ -8,6 +8,7 @@ export default defineConfig([
   {
     entry: {
       index: 'src/index.ts',
+      'page/index': 'src/page/index.ts',
       'vanilla/index': 'src/vanilla/index.ts',
     },
     format: ['esm', 'cjs'],

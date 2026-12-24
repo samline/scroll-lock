@@ -7,9 +7,10 @@ export interface Page {
 
 /**
  * jsdom has no layout and no `scrollTo`: give the window a scroll position,
- * a viewport and a scrollbar of `gap` pixels.
+ * a viewport and a scrollbar of `gap` pixels. With `gutter`, the page keeps
+ * its width while locked, as with a working `scrollbar-gutter: stable`.
  */
-export const page = ({ y = 0, x = 0, gap = 15, width = 1024 } = {}): Page => {
+export const page = ({ y = 0, x = 0, gap = 15, width = 1024, gutter = false } = {}): Page => {
   const state = { x, y }
   const scrollTo = vi.fn((options: ScrollToOptions) => {
     state.x = options.left ?? state.x
@@ -23,6 +24,12 @@ export const page = ({ y = 0, x = 0, gap = 15, width = 1024 } = {}): Page => {
     configurable: true,
     get: () => (document.documentElement.style.overflow === 'hidden' ? width : width - gap),
   })
+  document.documentElement.getBoundingClientRect = () => {
+    const hidden = [document.documentElement, document.body].some(
+      element => element.style.overflow === 'hidden'
+    )
+    return new DOMRect(0, 0, hidden && !gutter ? width : width - gap, 768)
+  }
   return { state, scrollTo }
 }
 
@@ -85,6 +92,7 @@ export const touch = (type: string, target: EventTarget, pageY = 0): TouchEvent 
 }
 
 export const reset = (): void => {
+  Reflect.deleteProperty(document.documentElement, 'getBoundingClientRect')
   document.documentElement.removeAttribute('style')
   document.documentElement.removeAttribute('data-scroll-lock-state')
   document.body.removeAttribute('style')

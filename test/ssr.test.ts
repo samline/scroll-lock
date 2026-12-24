@@ -10,12 +10,14 @@ import {
   resetScrollLock,
   scrollLock,
 } from '../src/index.js'
+import { lockPage } from '../src/page/index.js'
 
 describe('without a DOM', () => {
   it('does nothing and never throws', () => {
     const { signal } = new AbortController()
     const release = lockScroll({ signal })
     release()
+    lockPage()()
     const lock = createScrollLock({ signal })
     lock.lock()
     expect(lock.isLocked()).toBe(false)

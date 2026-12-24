@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "packageVersion": "1.3.1",
+  "packageVersion": "1.4.0",
   "capabilityReview": {
     "status": "verified",
     "integrations": [
@@ -80,13 +80,13 @@
   "sources": [
     {
       "source": "README.md",
-      "sha256": "a50c94b9cc54ccdedeea657072aa5026e0e8e7ff71dc41dda77a78a008bf308e",
+      "sha256": "c28261636964646ed5150d409d4ffc7539b96292c394c227ba33c92d5aa3cd61",
       "destination": "docs/src/content/docs/index.mdx",
       "reviewed": true
     },
     {
       "source": "README.md",
-      "sha256": "a50c94b9cc54ccdedeea657072aa5026e0e8e7ff71dc41dda77a78a008bf308e",
+      "sha256": "c28261636964646ed5150d409d4ffc7539b96292c394c227ba33c92d5aa3cd61",
       "destination": "docs/src/content/docs/getting-started.mdx",
       "reviewed": true
     },
@@ -116,7 +116,7 @@
     },
     {
       "source": "src/vanilla/lock.ts",
-      "sha256": "bf2d67e3033fd2c21b656b8e105ec7b8de421fd445ab4658f058ce098605a7df",
+      "sha256": "69a55b9284868e536a0e4c3106ce741e8b5b64d523edd1745fb46fe2f6c1d584",
       "destination": "docs/src/content/docs/reference/api.md",
       "reviewed": true
     },
@@ -128,7 +128,7 @@
     },
     {
       "source": "src/core/scroll-lock.ts",
-      "sha256": "2d5738eea44e332d7524013ee883d2aeb87b8ea1e49a12733056fcfe434776a7",
+      "sha256": "a239112b74746ec887166c161b7027a256a75c911f73b4f0bd7f5edfd4eb184e",
       "destination": "docs/src/content/docs/reference/configuration.md",
       "reviewed": true
     },
@@ -140,33 +140,45 @@
     },
     {
       "source": "src/vanilla/lock.ts",
-      "sha256": "bf2d67e3033fd2c21b656b8e105ec7b8de421fd445ab4658f058ce098605a7df",
+      "sha256": "69a55b9284868e536a0e4c3106ce741e8b5b64d523edd1745fb46fe2f6c1d584",
       "destination": "docs/src/content/docs/guides/strategies.md",
       "reviewed": true
     },
     {
       "source": "src/vanilla/ios.ts",
-      "sha256": "a76954c4b33f71c57445e17fa4cbadaed35a031b34c9a9c6b7ee4228e3c68de7",
+      "sha256": "9bb3586b8dde5df5af173820cc6e5f3335e93a1221d43f29aac24b0a3021f54b",
       "destination": "docs/src/content/docs/guides/strategies.md",
       "reviewed": true
     },
     {
       "source": "src/vanilla/lock.ts",
-      "sha256": "bf2d67e3033fd2c21b656b8e105ec7b8de421fd445ab4658f058ce098605a7df",
+      "sha256": "69a55b9284868e536a0e4c3106ce741e8b5b64d523edd1745fb46fe2f6c1d584",
       "destination": "docs/src/content/docs/guides/accessibility.md",
       "reviewed": true
     },
     {
       "source": "src/vanilla/lock.ts",
-      "sha256": "bf2d67e3033fd2c21b656b8e105ec7b8de421fd445ab4658f058ce098605a7df",
+      "sha256": "69a55b9284868e536a0e4c3106ce741e8b5b64d523edd1745fb46fe2f6c1d584",
       "destination": "docs/src/content/docs/guides/frameworks.md",
+      "reviewed": true
+    },
+    {
+      "source": "src/page/index.ts",
+      "sha256": "961e65ae82fe1855642c1f1c405b97318ceaeda7abc25039d2fb78335b8f7c6a",
+      "destination": "docs/src/content/docs/reference/api.md",
+      "reviewed": true
+    },
+    {
+      "source": "src/vanilla/page.ts",
+      "sha256": "8421ffc98578a3dfbba34083ac787d130aa05e36f78d285e1da0e0ebfbb575bf",
+      "destination": "docs/src/content/docs/guides/strategies.md",
       "reviewed": true
     },
     {
       "source": "src/vanilla/regions.ts",
       "destination": "docs/src/content/docs/reference/configuration.md",
       "reviewed": true,
-      "sha256": "f7f53c552413b9d045447b4ca70e2438864926af2154b9d18435374b8343017e"
+      "sha256": "d73891887c668565ffa9f292058864ce83a36d18e9fefbe06e77ea03fcc365a3"
     },
     {
       "source": "src/vanilla/panel.ts",
@@ -175,5 +187,5 @@
       "sha256": "a84c1ae1c892e29836861cbe777c7eebf988f1ae7dbd0f59273dcf24438e9bf6"
     }
   ],
-  "notes": "Reviewed against the package sources for 1.3.1, including independent panel locks and scoped reset."
+  "notes": "Reviewed against the package sources for 1.4.0, including lockPage, the lock count shared between bundled copies and the locked element."
 }

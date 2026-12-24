@@ -12,11 +12,11 @@ sidebar:
 
 Every function that locks takes the same options.
 
-| Option          | Type                              | Default   | Effect                                                                                                                |
-| --------------- | --------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------- |
-| `mode`          | `'auto' \| 'overflow' \| 'ios'`   | `'auto'`  | `auto` uses the iOS workaround on iPhone and iPad and `overflow: hidden` on `<html>` elsewhere.                       |
-| `reserveGap`    | `boolean`                         | `true`    | Add the removed scrollbar's width to `<body>`'s right padding. Skipped with `scrollbar-gutter: stable`.               |
-| `positionFixed` | `'never' \| 'safari' \| 'always'` | `'never'` | Pin `<body>` with `position: fixed` and scroll back on release. `safari` skips other browsers and installed web apps. |
+| Option          | Type                              | Default   | Effect                                                                                                                                     |
+| --------------- | --------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `mode`          | `'auto' \| 'overflow' \| 'ios'`   | `'auto'`  | `auto` uses the iOS workaround on iPhone and iPad and `overflow: hidden` on `<html>` (or on the `<body>` that scrolls the page) elsewhere. |
+| `reserveGap`    | `boolean`                         | `true`    | Add the removed scrollbar's width to `<body>`'s right padding. Skipped when the page keeps its width.                                      |
+| `positionFixed` | `'never' \| 'safari' \| 'always'` | `'never'` | Pin `<body>` with `position: fixed` and scroll back on release. `safari` skips other browsers and installed web apps.                      |
 
 `lockScroll` and `createScrollLock` also take a JavaScript `signal`. Abort it to release the individual lock or destroy the controller, respectively.
 

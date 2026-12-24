@@ -86,7 +86,7 @@ For Shopify, WordPress or plain HTML pages without a build step, load the browse
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/npm/@samline/scroll-lock@1.3.1/dist/browser/scroll-lock.global.js"
+  src="https://cdn.jsdelivr.net/npm/@samline/scroll-lock@1.4.0/dist/browser/scroll-lock.global.js"
   defer
 ></script>
 ```
@@ -97,7 +97,7 @@ The bundle defines `window.ScrollLock`. `ScrollLock.lock()` and `ScrollLock.unlo
 
 ### Nested locks
 
-A drawer opens a dialog that opens a menu: each takes its own lock, and the page unlocks only when the last one is released, in any order. Releasing twice does nothing, and `createScrollLock()` gives each component one lock it cannot release twice.
+A drawer opens a dialog that opens a menu: each takes its own lock, and the page unlocks only when the last one is released, in any order. Copies of the package bundled by different libraries share that count from version 1.4.0. Releasing twice does nothing, and `createScrollLock()` gives each component one lock it cannot release twice.
 
 ### Allowed scroll regions
 
@@ -128,11 +128,11 @@ const { count } = getScrollLockState('#inbox-list')
 closeReader.addEventListener('click', release, { once: true })
 ```
 
-Use an element or selector in `target`, or set `data-scroll-lock-target` on a watched element. Each panel restores its own position when its last lock is released. Call `resetScrollLock(panel)` to release that panel's locks together. The zero-argument reset releases all locks.
+Use an element or selector in `target`, or set `data-scroll-lock-target` on a watched element. Each panel restores its own position when its last lock is released. Call `resetScrollLock(panel)` to release that panel's locks together. The zero-argument reset releases all locks taken through this copy of the package.
 
 ### No layout shift
 
-When the scrollbar disappears, its width moves to `<body>`'s right padding, so the content does not jump sideways. The same width is available as `--scroll-lock-gap` for fixed headers and toolbars. Pages that already reserve the gutter with `scrollbar-gutter: stable` are left alone.
+When the scrollbar disappears, its width moves to `<body>`'s right padding, so the content does not jump sideways. The same width is available as `--scroll-lock-gap` for fixed headers and toolbars. Pages that keep their width, for example with a gutter reserved by `scrollbar-gutter: stable`, are left alone.
 
 ### Back where it was
 
@@ -151,12 +151,13 @@ The page keeps its scroll position while locked and after, even with `scroll-beh
 | API                            | Purpose                                                                                                |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `lockScroll(options?)`         | Lock the page. Returns the release, safe to call twice.                                                |
+| `lockPage(options?)`           | The page lock alone, from `@samline/scroll-lock/page`.                                                 |
 | `createScrollLock(options?)`   | One lock for a component: `{ lock, unlock, toggle, isLocked, destroy }`.                               |
 | `scrollLock(target, options?)` | Lock while an element is open. Returns `{ refresh, isLocked, destroy }`.                               |
 | `autoScrollLock(options?)`     | Watch every `[data-scroll-lock]`, including elements added later. Returns `{ refresh, destroy }`.      |
 | `isScrollLocked(target?)`      | Whether the page or specified panel holds any locks.                                                   |
 | `getScrollLockState(target?)`  | A `{ locked, count }` snapshot for the page or specified panel.                                        |
-| `resetScrollLock(target?)`     | Release the specified panel’s locks, or every lock when omitted.                                       |
+| `resetScrollLock(target?)`     | Release the specified panel’s locks, or every lock of this copy when omitted.                          |
 | `isOpenElement(element)`       | The default `isOpen` of `scrollLock`, exported to build on.                                            |
 | `mode`                         | `'auto'` (default), `'overflow'` or `'ios'`.                                                           |
 | `reserveGap`                   | Compensate the scrollbar width. Defaults to `true`.                                                    |
@@ -170,11 +171,12 @@ The page keeps its scroll position while locked and after, even with `scroll-beh
 
 ### Entrypoints
 
-| Entrypoint                     | When to use                                      |
-| ------------------------------ | ------------------------------------------------ |
-| `@samline/scroll-lock`         | ESM or CommonJS, every function.                 |
-| `@samline/scroll-lock/vanilla` | `lockScroll` as the default export.              |
-| `@samline/scroll-lock/browser` | Classic script that defines `window.ScrollLock`. |
+| Entrypoint                     | When to use                                                         |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `@samline/scroll-lock`         | ESM or CommonJS, every function.                                    |
+| `@samline/scroll-lock/vanilla` | `lockScroll` as the default export.                                 |
+| `@samline/scroll-lock/page`    | Only `lockPage(options?)`, for libraries that bundle the page lock. |
+| `@samline/scroll-lock/browser` | Classic script that defines `window.ScrollLock`.                    |
 
 ## Documentation
 

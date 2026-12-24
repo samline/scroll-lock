@@ -59,7 +59,9 @@ describe('lockScroll (ios)', () => {
     const release = lockScroll()
 
     expect(body.style.marginTop).toBe('-500px')
-    expect(html.style.paddingRight).toBe('15px')
+    // The workaround keeps the scrollbar, so there is no width to compensate.
+    expect(html.style.paddingRight).toBe('')
+    expect(html.style.getPropertyValue('--scroll-lock-gap')).toBe('0px')
     expect(state.y).toBe(0)
     expect(scrollTo).toHaveBeenCalledWith({ left: 0, top: 0, behavior: 'instant' })
 

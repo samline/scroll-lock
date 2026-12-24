@@ -9,7 +9,7 @@
  * restoration that ignores `scroll-behavior: smooth`. See LICENSE.md.
  */
 
-import { hasScrollRegions, isAllowedScrollContainer } from './regions.js'
+import { policy } from './region-policy.js'
 
 // Space kept between a focused input and the software keyboard.
 const KEYBOARD_BUFFER = 24
@@ -105,7 +105,7 @@ const scrollIntoView = (target: Element): void => {
   let current: Element | null = target
   while (current && current !== root) {
     const scrollable = scrollParent(current)
-    if (!isPage(scrollable) && scrollable !== current && isAllowedScrollContainer(scrollable)) {
+    if (!isPage(scrollable) && scrollable !== current && (policy.allows?.(scrollable) ?? true)) {
       const box = scrollable.getBoundingClientRect()
       const rect = current.getBoundingClientRect()
       if (rect.bottom > box.bottom + KEYBOARD_BUFFER) scrollable.scrollTop += rect.top - box.top
@@ -137,7 +137,7 @@ const scrollIntoView = (target: Element): void => {
  *
  * Returns the release, which restores the styles and the scroll position.
  */
-export const preventScrollMobileSafari = (gap: number): Cleanup => {
+export const preventScrollMobileSafari = (): Cleanup => {
   let scrollable: Element | undefined
   let lastY = 0
   // A focus waits for the keyboard (a visualViewport resize) that may never
@@ -152,7 +152,7 @@ export const preventScrollMobileSafari = (gap: number): Cleanup => {
   }
 
   const onTouchMove = (event: TouchEvent) => {
-    if (hasScrollRegions()) return
+    if (policy.allows) return
     if (isPage(scrollable)) {
       if (event.cancelable) event.preventDefault()
       return
@@ -213,12 +213,10 @@ export const preventScrollMobileSafari = (gap: number): Cleanup => {
 
   const scrollX = window.scrollX
   const scrollY = window.scrollY
-  const html = document.documentElement
   const body = document.body
 
+  // A body already pinned by positionFixed carries the offset itself.
   const restoreStyles = chain(
-    gap > 0 ? setStyle(html, 'padding-right', `${gap}px`) : null,
-    // A body already pinned by positionFixed carries the offset itself.
     body.style.position !== 'fixed' ? setStyle(body, 'margin-top', `${-scrollY}px`) : null
   )
 

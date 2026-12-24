@@ -2,6 +2,25 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/).
 
+## [1.4.0] - 2026-12-24
+
+### Added
+
+- `@samline/scroll-lock/page` exports `lockPage(options?)`, the page lock alone, for libraries that bundle it.
+
+### Changed
+
+- Copies of the package on the same page share one lock count, so locks taken by different bundles release in any order. `isScrollLocked()` and `getScrollLockState()` count the page locks of every copy; `resetScrollLock()` still releases only its own. Copies older than 1.4.0 keep a separate count.
+
+### Fixed
+
+- Sticky elements stay in place on pages with `overflow-x: hidden` on `<body>` alone: the lock hides the overflow of `<body>` there.
+- An inline `overflow-x` or `overflow-y` on the locked element is restored on release.
+- The page keeps its width when the browser ignores `scrollbar-gutter: stable`, as with overlay scrollbars styled through `::-webkit-scrollbar`. The lock compensates the width the page gains instead of trusting the CSS value.
+- `mode: 'ios'` no longer narrows a page whose scrollbar takes up space: the workaround keeps that scrollbar, so `--scroll-lock-gap` is `0px`.
+- `positionFixed` with the `overflow` mode no longer widens a page whose scrollbar takes up space.
+- `--scroll-lock-gap` keeps its value while an `ios` lock overlaps an `overflow` lock, and is always removed after the last release.
+
 ## [1.3.1] - 2026-12-21
 
 ### Fixed

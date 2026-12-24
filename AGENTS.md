@@ -8,7 +8,9 @@ Package memory: decisions and lessons specific to this package. Family rules are
 - The iOS workaround and the `position: fixed` pin are adapted from vaul (MIT) and React Spectrum's `usePreventScroll` (Apache-2.0). Keep the `/*! … */` notice in `src/vanilla/ios.ts` and the third-party section of `LICENSE.md` with any change to that code.
 - Every page-level effect (state attribute, overflow, iOS workaround, pin) is reference counted on its own: the first lock applies it, the last release undoes it. A release runs in reverse order, so the iOS workaround scrolls back before the pin restores its position.
 - Scroll restoration uses `scrollTo({ behavior: 'instant' })`, so a page with `scroll-behavior: smooth` does not animate back. jsdom does not implement `scrollTo`; unit tests stub it.
-- Overflow lives on `<html>`, not `<body>`: a page that sets `overflow` on `<html>` would otherwise keep scrolling, and `<body>` overflow changes margin collapsing when `<html>` is not `visible`.
+- The page-level counters live on `document[Symbol.for('@samline/scroll-lock/page')]`, because libraries bundle their own copy and separate counters leave the page locked for good when copies release out of order. Published versions read that shape: change the key if it ever changes. Allowed regions and `resetScrollLock()` stay per copy.
+- `@samline/scroll-lock/page` stays free of panels, regions, controllers and watchers: the iOS code reads the region policy through `region-policy.ts` so it does not pull `regions.ts` in.
+- Overflow lives on `<html>`, not `<body>`, except when `<html>` is `visible` and `<body>` computes to `auto` or `scroll`: there `<body>` scrolls the viewport, and hiding `<html>` would unstick its sticky elements. A page that sets `overflow` on `<html>` would otherwise keep scrolling, and `<body>` overflow changes margin collapsing when `<html>` is not `visible`.
 - The website is embedded from package-landing-docs (`landing/`, `docs/`, `shared/`, `site-tools/`); `site/` holds this package's previews and copyable examples.
 
 <!-- samline:family:start -->
