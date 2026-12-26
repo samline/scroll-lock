@@ -4,7 +4,7 @@ Page scroll locking for modals, drawers and menus: nested locks, scrollbar gap c
 
 Package memory: decisions and lessons specific to this package. Family rules are in the block below.
 
-- Successor of the archived `samline/disable-scroll.js` (2019). The engine was extracted from `@samline/drawer` 6.0.1 (`src/runtime/scroll-lock.ts`); drawer still carries its own copy and only moves to this package when the maintainer decides so.
+- Successor of the archived `samline/disable-scroll.js` (2019). The engine was extracted from `@samline/drawer` 6.0.1 (`src/runtime/scroll-lock.ts`); since drawer 6.2.0 it uses this package through `@samline/scroll-lock/page`, bundled, so fixes to the lock are made here and reach drawer with an upgrade.
 - The iOS workaround and the `position: fixed` pin are adapted from vaul (MIT) and React Spectrum's `usePreventScroll` (Apache-2.0). Keep the `/*! … */` notice in `src/vanilla/ios.ts` and the third-party section of `LICENSE.md` with any change to that code.
 - Every page-level effect (state attribute, overflow, iOS workaround, pin) is reference counted on its own: the first lock applies it, the last release undoes it. A release runs in reverse order, so the iOS workaround scrolls back before the pin restores its position.
 - Scroll restoration uses `scrollTo({ behavior: 'instant' })`, so a page with `scroll-behavior: smooth` does not animate back. jsdom does not implement `scrollTo`; unit tests stub it.
