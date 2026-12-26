@@ -2,6 +2,12 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/).
 
+## [1.4.1] - 2026-12-25
+
+### Fixed
+
+- The page keeps its scroll position when a lock that pins `<body>` (`positionFixed`) overlaps one that does not on iOS or with `mode: 'ios'`, whichever releases first. It used to jump to the top, during the overlap or after the last release. Every copy of the package on the page needs 1.4.1 for this.
+
 ## [1.4.0] - 2026-12-24
 
 ### Added

@@ -8,6 +8,7 @@ import {
 } from '../core/scroll-lock.js'
 import type { PlatformInfo, ScrollLockOptions } from '../core/scroll-lock.js'
 import { chain, pinBody, preventScrollMobileSafari, setStyle } from './ios.js'
+import type { PositionHost } from './ios.js'
 import { markLocked } from './state.js'
 
 type Cleanup = () => void
@@ -23,12 +24,13 @@ export interface Shared {
 
 export const shared = (): Shared => ({ count: 0, undo: null })
 
-type PageEffects = Record<'state' | 'overflow' | 'ios' | 'fixed', Shared>
+type PageEffects = Record<'state' | 'overflow' | 'ios' | 'fixed', Shared> & PositionHost
 
 // Packages bundle their own copy of this module, and the CommonJS entries do
 // not share chunks. The counters live on the document so every copy shares one
 // owner count: otherwise releasing two copies out of order leaves the page
 // locked for good. Published versions read this shape: change the key with it.
+// `position` is optional: 1.4.0 neither creates nor reads it.
 const KEY = Symbol.for('@samline/scroll-lock/page')
 
 export const pageEffects = (): PageEffects => {
@@ -111,15 +113,14 @@ export const lockPage = (options: ScrollLockOptions = {}): Cleanup => {
   // Measured before the pin, which already removes the scrollbar.
   const width = pageWidth()
 
-  // Pin first: the iOS workaround scrolls to the top, and the pin has to
-  // capture the real position before that.
   const marked = acquire(effects.state, lockState)
-  const pinned = usesPositionFixed(positionFixed, info) ? acquire(effects.fixed, pinBody) : null
+  const pinned = usesPositionFixed(positionFixed, info)
+    ? acquire(effects.fixed, () => pinBody(effects))
+    : null
   const locked =
     resolveMode(mode, info) === 'ios'
-      ? acquire(effects.ios, preventScrollMobileSafari)
+      ? acquire(effects.ios, () => preventScrollMobileSafari(effects))
       : acquire(effects.overflow, () => lockOverflow(reserveGap, width))
-  // Release in reverse: the iOS workaround scrolls back before the unpin.
   const undo = chain(locked, pinned, marked)
   let released = false
   return () => {

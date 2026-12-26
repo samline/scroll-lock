@@ -77,6 +77,33 @@ describe('several copies of the package', () => {
     expect(state.y).toBe(300)
   })
 
+  it.each(['first', 'second'])(
+    'keeps the scroll position when only one lock pins and the %s releases first',
+    async order => {
+      platform('ios')
+      const { state } = page({ y: 300 })
+      body.style.setProperty('margin-top', '4px', 'important')
+      const other = await otherCopy()
+      const releases = [lockPage(), other.lockScroll({ positionFixed: 'always' })]
+      expect(body.style.top).toBe('-300px')
+      // The pin carries the offset: the page's own margin is back.
+      expect(body.style.marginTop).toBe('4px')
+      if (order === 'second') releases.reverse()
+
+      releases[0]!()
+      expect(state.y).toBe(0)
+      expect(order === 'first' ? body.style.top : body.style.marginTop).toBe('-300px')
+      releases[1]!()
+      expect(state.y).toBe(300)
+      expect(body.style.cssText).toBe('margin-top: 4px !important;')
+
+      // Nothing is kept for the next lock.
+      state.y = 50
+      lockPage()()
+      expect(state.y).toBe(50)
+    }
+  )
+
   it('resets only the locks of its own copy', async () => {
     page()
     const other = await otherCopy()

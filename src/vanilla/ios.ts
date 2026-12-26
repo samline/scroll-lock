@@ -68,6 +68,63 @@ export const setStyle = (
   }
 }
 
+/** The scroll position the iOS workaround and the pin keep while they hold the page. */
+export interface HeldPosition {
+  x: number
+  y: number
+  ios: boolean
+  pinned: boolean
+  undo: Cleanup | null
+}
+
+export interface PositionHost {
+  position?: HeldPosition | undefined
+}
+
+/**
+ * Hold the page at its scroll position. Both effects move the window to 0, so
+ * the second one cannot read the position: the first captures it for both. The
+ * page is offset by one of them at a time, the pin if there is one, and the
+ * other takes over when it goes. The last to release scrolls back.
+ */
+const holdPosition = (host: PositionHost, holder: 'ios' | 'pinned'): Cleanup => {
+  const body = document.body
+  const held = (host.position ??= {
+    x: window.scrollX,
+    y: window.scrollY,
+    ios: false,
+    pinned: false,
+    undo: null,
+  })
+  const offset = (): Cleanup | null => {
+    if (held.pinned) {
+      return chain(
+        setStyle(body, 'top', `${-held.y}px`, 'important'),
+        setStyle(body, 'left', `${-held.x}px`, 'important')
+      )
+    }
+    // A body pinned by someone else carries its own offset.
+    return held.ios && body.style.position !== 'fixed'
+      ? setStyle(body, 'margin-top', `${-held.y}px`)
+      : null
+  }
+  const toggle = (holds: boolean) => {
+    held[holder] = holds
+    if (holder === 'ios' && held.pinned) return
+    held.undo?.()
+    held.undo = offset()
+  }
+
+  toggle(true)
+  return () => {
+    toggle(false)
+    if (held.pinned) return
+    if (held.ios) return jump(0, 0)
+    host.position = undefined
+    jump(held.x, held.y)
+  }
+}
+
 const listen = <K extends keyof DocumentEventMap>(
   target: Document | Window,
   type: K,
@@ -135,9 +192,10 @@ const scrollIntoView = (target: Element): void => {
  *    real scroll position is always zero.
  * 6. As a last resort, scroll the window back to the top on `scroll`.
  *
- * Returns the release, which restores the styles and the scroll position.
+ * Returns the release, which restores the styles and, unless the pin still
+ * holds the page, the scroll position.
  */
-export const preventScrollMobileSafari = (): Cleanup => {
+export const preventScrollMobileSafari = (host: PositionHost): Cleanup => {
   let scrollable: Element | undefined
   let lastY = 0
   // A focus waits for the keyboard (a visualViewport resize) that may never
@@ -211,15 +269,7 @@ export const preventScrollMobileSafari = (): Cleanup => {
 
   const onWindowScroll = () => jump(0, 0)
 
-  const scrollX = window.scrollX
-  const scrollY = window.scrollY
-  const body = document.body
-
-  // A body already pinned by positionFixed carries the offset itself.
-  const restoreStyles = chain(
-    body.style.position !== 'fixed' ? setStyle(body, 'margin-top', `${-scrollY}px`) : null
-  )
-
+  const releasePosition = holdPosition(host, 'ios')
   jump(0, 0)
 
   const removeEvents = chain(
@@ -233,27 +283,25 @@ export const preventScrollMobileSafari = (): Cleanup => {
 
   return () => {
     removeEvents()
-    restoreStyles()
-    jump(scrollX, scrollY)
+    releasePosition()
   }
 }
 
 /**
  * Pin `<body>` with `position: fixed`, offset by the scroll position, so the
  * page cannot move (vaul#433, vaul#435). Returns the release, which unpins it
- * and scrolls back.
+ * and scrolls back unless the iOS workaround still holds the page.
  */
-export const pinBody = (): Cleanup => {
+export const pinBody = (host: PositionHost): Cleanup => {
   const body = document.body
-  const scrollX = window.scrollX
-  const scrollY = window.scrollY
   const innerHeight = window.innerHeight
   const important = 'important'
 
+  // Before `position: fixed`, which already resets the scroll position.
+  const releasePosition = holdPosition(host, 'pinned')
+  const top = host.position?.y ?? 0
   const restoreStyles = chain(
     setStyle(body, 'position', 'fixed', important),
-    setStyle(body, 'top', `${-scrollY}px`, important),
-    setStyle(body, 'left', `${-scrollX}px`, important),
     setStyle(body, 'right', '0px', important),
     setStyle(body, 'height', 'auto', important)
   )
@@ -264,8 +312,8 @@ export const pinBody = (): Cleanup => {
   const timer = window.setTimeout(() => {
     frame = requestAnimationFrame(() => {
       const bar = innerHeight - window.innerHeight
-      if (bar && scrollY >= innerHeight) {
-        body.style.setProperty('top', `${-(scrollY + bar)}px`, important)
+      if (bar && top >= innerHeight) {
+        body.style.setProperty('top', `${-(top + bar)}px`, important)
       }
     })
   }, 300)
@@ -274,6 +322,6 @@ export const pinBody = (): Cleanup => {
     clearTimeout(timer)
     cancelAnimationFrame(frame)
     restoreStyles()
-    jump(scrollX, scrollY)
+    releasePosition()
   }
 }

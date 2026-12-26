@@ -1,14 +1,14 @@
 ---
 name: scroll-lock
 description: Use @samline/scroll-lock to lock the page scroll while modals, drawers and menus are open, with nested locks, scrollbar gap compensation, scroll restoration and the iOS Safari workaround, in vanilla JavaScript or plain HTML.
-package-version: '1.4.0'
+package-version: '1.4.1'
 ---
 
 # @samline/scroll-lock
 
-Build against the installed version; this skill describes 1.4.0.
+Build against the installed version; this skill describes 1.4.1.
 
-- **Install:** `npm install @samline/scroll-lock`. Plain HTML: load `https://cdn.jsdelivr.net/npm/@samline/scroll-lock@1.4.0/dist/browser/scroll-lock.global.js`; it watches `[data-scroll-lock]` on its own (`data-manual` on the script tag, then `ScrollLock.auto(options)`, to pass options). `ScrollLock.lock()` / `ScrollLock.unlock()` hold one shared lock for inline handlers. No stylesheet.
+- **Install:** `npm install @samline/scroll-lock`. Plain HTML: load `https://cdn.jsdelivr.net/npm/@samline/scroll-lock@1.4.1/dist/browser/scroll-lock.global.js`; it watches `[data-scroll-lock]` on its own (`data-manual` on the script tag, then `ScrollLock.auto(options)`, to pass options). `ScrollLock.lock()` / `ScrollLock.unlock()` hold one shared lock for inline handlers. No stylesheet.
 - **Markup:** `data-scroll-lock` on a `<dialog>`, `<details>`, `[popover]` or any element locks the page while it is open: the `open` attribute, `:popover-open`, or otherwise no `hidden` and no `aria-hidden="true"`. `data-scroll-lock="false"` turns it off. Per-element attributes win over options: `data-scroll-lock-mode`, `-gap`, `-position-fixed`.
 - **Script:** `const release = lockScroll(options)` (release is idempotent); `createScrollLock(options)` returns `{ lock, unlock, toggle(force?), isLocked, destroy }` holding at most one lock; `scrollLock(target, { isOpen, ...options })` returns `{ refresh, isLocked, destroy }` (call `refresh()` after changing what a custom `isOpen` reads); `autoScrollLock({ root, observe, ...options })` returns `{ refresh, destroy }`; `isScrollLocked()`; `resetScrollLock()` releases every lock taken through this copy of the package.
 - **Lifetime:** pass `signal` to `lockScroll()` to release its own lock on abort, or to `createScrollLock()` to destroy the controller. Create a fresh abort controller when a view reopens. `getScrollLockState()` returns a fresh `{ locked, count }` snapshot, also available on `window.ScrollLock`.

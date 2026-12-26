@@ -123,7 +123,7 @@ Enqueue the pinned classic script from your theme or plugin, deferred, on the fr
 add_action('wp_enqueue_scripts', function () {
   wp_enqueue_script(
     'scroll-lock',
-    'https://cdn.jsdelivr.net/npm/@samline/scroll-lock@1.4.0/dist/browser/scroll-lock.global.js',
+    'https://cdn.jsdelivr.net/npm/@samline/scroll-lock@1.4.1/dist/browser/scroll-lock.global.js',
     [],
     null,
     ['strategy' => 'defer', 'in_footer' => true]

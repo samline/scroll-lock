@@ -1,6 +1,6 @@
 {
   "status": "verified",
-  "packageVersion": "1.4.0",
+  "packageVersion": "1.4.1",
   "capabilityReview": {
     "status": "verified",
     "integrations": [
@@ -80,13 +80,13 @@
   "sources": [
     {
       "source": "README.md",
-      "sha256": "c28261636964646ed5150d409d4ffc7539b96292c394c227ba33c92d5aa3cd61",
+      "sha256": "a56ddaac0c98873a28a3af9faa5de527622ae5a452cdeb212b25865ba47c88c4",
       "destination": "docs/src/content/docs/index.mdx",
       "reviewed": true
     },
     {
       "source": "README.md",
-      "sha256": "c28261636964646ed5150d409d4ffc7539b96292c394c227ba33c92d5aa3cd61",
+      "sha256": "a56ddaac0c98873a28a3af9faa5de527622ae5a452cdeb212b25865ba47c88c4",
       "destination": "docs/src/content/docs/getting-started.mdx",
       "reviewed": true
     },
@@ -146,7 +146,7 @@
     },
     {
       "source": "src/vanilla/ios.ts",
-      "sha256": "9bb3586b8dde5df5af173820cc6e5f3335e93a1221d43f29aac24b0a3021f54b",
+      "sha256": "c465af93533f5f48a451ca4b4d1d53fdf96801349c71ca80ad15104ee03bf22d",
       "destination": "docs/src/content/docs/guides/strategies.md",
       "reviewed": true
     },
@@ -170,7 +170,7 @@
     },
     {
       "source": "src/vanilla/page.ts",
-      "sha256": "8421ffc98578a3dfbba34083ac787d130aa05e36f78d285e1da0e0ebfbb575bf",
+      "sha256": "590a25abef9d472becbbec629a77642e27afacc1ef0587d33e45efce5a94262f",
       "destination": "docs/src/content/docs/guides/strategies.md",
       "reviewed": true
     },
@@ -187,5 +187,5 @@
       "sha256": "a84c1ae1c892e29836861cbe777c7eebf988f1ae7dbd0f59273dcf24438e9bf6"
     }
   ],
-  "notes": "Reviewed against the package sources for 1.4.0, including lockPage, the lock count shared between bundled copies and the locked element."
+  "notes": "Reviewed against the package sources for 1.4.1, including lockPage, the lock count shared between bundled copies, the locked element and the scroll position shared by the pin and the iOS workaround."
 }
