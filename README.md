@@ -99,6 +99,8 @@ The bundle defines `window.ScrollLock`. `ScrollLock.lock()` and `ScrollLock.unlo
 
 A drawer opens a dialog that opens a menu: each takes its own lock, and the page unlocks only when the last one is released, in any order. Copies of the package bundled by different libraries share that count from version 1.4.0. Releasing twice does nothing, and `createScrollLock()` gives each component one lock it cannot release twice.
 
+On iOS, overlapping locks can make the page jump when one pins the body and another does not. To keep the scroll position, use 1.4.1 or later for every copy, including bundled copies. If you use `@samline/drawer`, upgrade it to 6.2.1 or later.
+
 ### Allowed scroll regions
 
 Keep selected lists or panels scrollable while the page is locked. Pass an element, a CSS selector or an array of both to `allowScroll`, or set `data-scroll-lock-allow` on a watched element:

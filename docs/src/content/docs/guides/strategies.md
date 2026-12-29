@@ -28,6 +28,8 @@ Each page-level effect is shared by the locks that asked for it: the first lock 
 
 Libraries can bundle their own copy of this package. From version 1.4.0, every copy on the page shares the same count, so they also release in any order. An older copy keeps its own count. `resetScrollLock()` only releases the locks taken through its own copy.
 
+On iOS, overlapping locks can make the page jump when one pins the body and another does not. To keep the scroll position, use 1.4.1 or later for every copy, including bundled copies. If you use `@samline/drawer`, upgrade it to 6.2.1 or later.
+
 ## Which element is locked
 
 The overflow lock hides the overflow of `<html>`. When `<html>` leaves its overflow `visible` and `<body>` sets one that scrolls, as `body { overflow-x: hidden }` does, the browser scrolls the page with the value of `<body>`, so the lock hides it there. Sticky elements keep working in both cases.

@@ -80,13 +80,13 @@
   "sources": [
     {
       "source": "README.md",
-      "sha256": "a56ddaac0c98873a28a3af9faa5de527622ae5a452cdeb212b25865ba47c88c4",
+      "sha256": "a4ac51ed49a76daff714bccbd2bd5194d224bb7cd44dcda41703c1b1d396dfbe",
       "destination": "docs/src/content/docs/index.mdx",
       "reviewed": true
     },
     {
       "source": "README.md",
-      "sha256": "a56ddaac0c98873a28a3af9faa5de527622ae5a452cdeb212b25865ba47c88c4",
+      "sha256": "a4ac51ed49a76daff714bccbd2bd5194d224bb7cd44dcda41703c1b1d396dfbe",
       "destination": "docs/src/content/docs/getting-started.mdx",
       "reviewed": true
     },
